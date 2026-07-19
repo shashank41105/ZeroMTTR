@@ -22,7 +22,7 @@ The ZeroMTTR system is built on a robust architecture that facilitates seamless 
 - **LLM Handler:** Provides resilient routing and fallbacks across different LLM providers (Groq, Gemini, OpenAI) to ensure high availability of the AI models.
 
 ### 3. Infrastructure & State Management
-- **Incident State Manager:** A centralized memory store tracking incidents through various stages (Triage -> Resolution -> Post-Mortem).
+- **Incident State Manager:** A process-local in-memory store tracking incidents through various stages (Triage -> Resolution -> Post-Mortem). Note that this state is lost on restart and is not shared across workers or replicas.
 - **Knowledge Base (Supabase & pgvector):** Stores embeddings of runbooks, logs, and historical post-mortems using `sentence-transformers` to provide context-aware insights.
 
 ## Features
@@ -52,7 +52,7 @@ The ZeroMTTR system is built on a robust architecture that facilitates seamless 
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/ZeroMTTR.git
+   git clone https://github.com/shashank41105/ZeroMTTR.git
    cd ZeroMTTR
    ```
 
@@ -78,7 +78,9 @@ The ZeroMTTR system is built on a robust architecture that facilitates seamless 
    OPENAI_API_KEY=...
 
    # GitHub Configuration (For Post-Mortem Storage)
+   # If missing or invalid, post-mortems will fall back to local storage.
    GITHUB_TOKEN=...
+   GITHUB_REPO=owner/repository
    ```
 
 4. **Run the Application:**
@@ -91,7 +93,7 @@ The ZeroMTTR system is built on a robust architecture that facilitates seamless 
 
 1. **Trigger an Incident Alert:**
    In your Slack workspace, use the configured slash command:
-   ```
+   ```text
    /incident-alert Database connection timeout in production cluster us-east-1
    ```
 2. **Review the Proposal:**
