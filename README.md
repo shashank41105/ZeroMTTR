@@ -83,7 +83,51 @@ The ZeroMTTR system is built on a robust architecture that facilitates seamless 
    GITHUB_REPO=owner/repository
    ```
 
-4. **Run the Application:**
+4. **Database Setup & Data Ingestion (Supabase):**
+   Before running the app, you need to set up the vector database schema in Supabase.
+   In your Supabase SQL Editor, run the following to create the `runbooks` table and `match_runbooks` RPC function for similarity search:
+
+   ```sql
+   create extension if not exists vector;
+
+   create table if not exists runbooks (
+     id bigint primary key generated always as identity,
+     content text,
+     metadata jsonb,
+     embedding vector(384)
+   );
+
+   create or replace function match_runbooks (
+     query_embedding vector(384),
+     match_threshold float,
+     match_count int
+   )
+   returns table (
+     id bigint,
+     content text,
+     metadata jsonb,
+     similarity float
+   )
+   language sql stable
+   as $$
+     select
+       runbooks.id,
+       runbooks.content,
+       runbooks.metadata,
+       1 - (runbooks.embedding <=> query_embedding) as similarity
+     from runbooks
+     where 1 - (runbooks.embedding <=> query_embedding) > match_threshold
+     order by similarity desc
+     limit match_count;
+   $$;
+   ```
+
+   After the DB is ready, ingest your runbooks using the ingestion script (ensure you have `.md` files in a `knowledge_base/` folder):
+   ```bash
+   python ingest.py
+   ```
+
+5. **Run the Application:**
    ```bash
    uvicorn main:app --host 0.0.0.0 --port 8000
    ```
