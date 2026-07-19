@@ -1,0 +1,23 @@
+# Environment variables
+.env
+
+# Logs
+*.log
+gateway.log
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and Claude/agent settings
+.claude/
+.agents/
+.vscode/
+.idea/
+
+# GStack (large external tools/subrepo)
+gstack/
+
+# Scratch files
+scratch/
